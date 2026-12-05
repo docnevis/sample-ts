@@ -2,9 +2,9 @@
   "version": 1,
   "sources": {
     "github.com/docnevis/sample-ts": {
-      "commit": "dc0888dd1d6b19fc98d3e1ea08e7d2d9e2a16dce",
+      "commit": "39015940703f26a8031d11b0dfe5f49829294c1e",
       "facts_sha256": "da42953089acdea871a3fa46bce803959a75734380aa8c8cfc5f08ccbc2503a3",
-      "synced_at": "2026-12-05T13:05:12+00:00"
+      "synced_at": "2026-12-05T15:30:24+00:00"
     }
   }
 }

@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=5a6f1702572a6f2e -->
+<!-- docnevis:begin id=agents-overview source=d3277543c714fc25 -->
 shelf is a small REST API for a lending library. It is written in TypeScript with Express and manages books, their copies, and loans to borrowers. The HTTP routes cover books (`GET /books`, `GET /books/:id`, `POST /books`, `PATCH /books/:id`, `DELETE /books/:id`, `GET /books/:id/availability`), loans (`GET /loans`, `POST /loans`, `POST /loans/:id/return`), `GET /stats` and `GET /health`. The public entry point is `src/index.ts`, which exports `createApp`, `Library`, `loadConfig`, domain types such as `Book` and `Loan`, and error classes such as `NotFoundError`, `ConflictError` and `ValidationError`. At startup the app reads its settings (`port`, `host`, `dataFile`, `loanDays`, `maxLoans`, `logRequests`). Tests live in `tests/*.test.ts` and run with Node's built-in test runner through `tsx`. Node 22 or later is required.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=5a6f1702572a6f2e -->
+<!-- docnevis:begin id=agents-commands source=d3277543c714fc25 -->
 - `npm install`: Install dependencies
 - `npm run build`: Compile TypeScript to dist
 - `npm start`: Run the built server
