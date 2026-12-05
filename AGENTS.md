@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=857fa26a2f62bb53 -->
+<!-- docnevis:begin id=agents-overview source=5a6f1702572a6f2e -->
 shelf is a small REST API for a lending library. It is written in TypeScript with Express and manages books, their copies, and loans to borrowers. The HTTP routes cover books (`GET /books`, `GET /books/:id`, `POST /books`, `PATCH /books/:id`, `DELETE /books/:id`, `GET /books/:id/availability`), loans (`GET /loans`, `POST /loans`, `POST /loans/:id/return`), `GET /stats` and `GET /health`. The public entry point is `src/index.ts`, which exports `createApp`, `Library`, `loadConfig`, domain types such as `Book` and `Loan`, and error classes such as `NotFoundError`, `ConflictError` and `ValidationError`. At startup the app reads its settings (`port`, `host`, `dataFile`, `loanDays`, `maxLoans`, `logRequests`). Tests live in `tests/*.test.ts` and run with Node's built-in test runner through `tsx`. Node 22 or later is required.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=857fa26a2f62bb53 -->
+<!-- docnevis:begin id=agents-commands source=5a6f1702572a6f2e -->
 - `npm install`: Install dependencies
 - `npm run build`: Compile TypeScript to dist
 - `npm start`: Run the built server
@@ -25,7 +25,7 @@ shelf is a small REST API for a lending library. It is written in TypeScript wit
 
 <!-- docnevis:begin id=agents-layout -->
 - `./` (4 files, top level): Root of the `shelf` package, a small Express 5 REST API for a lending library (books, copies, loans), written as TypeScript ESM. ([card](ai-docs/cards/root.md))
-- `.github/` (1 file): Defines the GitHub Actions workflow that runs DocNevis, the documentation-freshness checker, on pull requests and on pushes to main. ([card](ai-docs/cards/github.md))
+- `.github/` (2 files): Defines the GitHub Actions workflow that runs DocNevis, the documentation-freshness checker, on pull requests and on pushes to main. ([card](ai-docs/cards/github.md))
 - `src/` (8 files): An Express 5 REST API for a small lending library: books with copies, and loans of those copies to borrowers. ([card](ai-docs/cards/src.md))
 - `tests/` (4 files): Node test suite (node:test + node:assert/strict) for the shelf library app. ([card](ai-docs/cards/tests.md))
 <!-- docnevis:end -->
