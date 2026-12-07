@@ -122,6 +122,13 @@ export function createApp(library: Library, options: AppOptions = {}): express.E
     }),
   );
 
+  app.post(
+    "/loans/:id/renew",
+    route(async (req, res) => {
+      res.json(await library.renewLoan(param(req, "id")));
+    }),
+  );
+
   app.use((_req: Request, res: Response) => {
     const body: ErrorBody = { error: "no such route" };
     res.status(404).json(body);
