@@ -69,8 +69,13 @@ test("loans: lend, list, return", async () => {
   assert.equal(availability.available, 0);
   const listed = await (await call("GET", "/loans?borrower=ana")).json();
   assert.equal(listed.loans.length, 1);
+  const renewed = await call("POST", `/loans/${loan.id}/renew`);
+  assert.equal(renewed.status, 200);
+  assert.ok((await renewed.json()).dueAt > loan.dueAt);
   const returned = await call("POST", `/loans/${loan.id}/return`);
   assert.equal((await returned.json()).status, "returned");
+  assert.equal((await call("POST", `/loans/${loan.id}/renew`)).status, 409);
+  assert.equal((await call("POST", "/loans/nope/renew")).status, 404);
   assert.equal((await call("GET", "/loans?status=lost")).status, 422);
 });
 

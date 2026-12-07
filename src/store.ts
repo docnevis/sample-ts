@@ -207,6 +207,18 @@ export class Library {
     return this.view(loan);
   }
 
+  /** Renews a loan that is still out: it is due the library's loan length from now. */
+  async renewLoan(id: string): Promise<LoanView> {
+    const loan = this.loans.get(id);
+    if (!loan) throw new NotFoundError("loan", id);
+    if (loan.returnedAt) {
+      throw new ConflictError(`loan ${id} was already returned`);
+    }
+    loan.dueAt = new Date(this.now().getTime() + this.options.loanDays * DAY_MS).toISOString();
+    await this.save();
+    return this.view(loan);
+  }
+
   listLoans(filter: LoanFilter = {}): LoanView[] {
     return [...this.loans.values()]
       .map((loan) => this.view(loan))
