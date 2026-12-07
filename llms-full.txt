@@ -31,7 +31,7 @@ The shelf API is a JSON REST API built with Express by `createApp`. Its routes f
 
 - **Books**: `GET /books`, `POST /books`, `GET /books/:id`, `PATCH /books/:id` and `DELETE /books/:id`, to list, add, read, update and remove titles. `GET /books` takes the query filters `genre`, `author` and `q`. `q` matches text in the title or the author.
 - **Availability**: `GET /books/:id/availability` returns an `Availability` for a book. It holds the number of copies the library owns, how many are on loan, and how many are available.
-- **Loans**: `POST /loans`, `GET /loans` and `POST /loans/:id/return`, to lend a copy, list loans and mark a loan as returned. `GET /loans` takes the query filters `status` (`active`, `returned` or `overdue`) and `borrower`. Each query filter can be given at most once.
+- **Loans**: `POST /loans`, `GET /loans`, `POST /loans/:id/return` and `POST /loans/:id/renew`, to lend a copy, list loans, mark a loan as returned and extend a loan's due date. `GET /loans` takes the query filters `status` (`active`, `returned` or `overdue`) and `borrower`. Each query filter can be given at most once.
 - **Health**: `GET /health` returns `{ "status": "ok" }`.
 - **Stats**: `GET /stats` returns library statistics.
 
@@ -67,6 +67,7 @@ curl -X POST "$BASE/loans" \
 | patch | /books/:id | Updates fields of an existing book. | 200 |
 | post | /books | Adds a new book to the library. | 201 |
 | post | /loans | Records a new loan of a book. | 201 |
+| post | /loans/:id/renew | Extends the due date of a loan. | 200 |
 | post | /loans/:id/return | Marks a loan as returned. | 200 |
 
 ## Resource models
@@ -252,7 +253,7 @@ the text outside them freely.
 
 ## Overview
 
-shelf is a small REST API for a lending library. It is written in TypeScript with Express and manages books, their copies, and loans to borrowers. The HTTP routes cover books (`GET /books`, `GET /books/:id`, `POST /books`, `PATCH /books/:id`, `DELETE /books/:id`, `GET /books/:id/availability`), loans (`GET /loans`, `POST /loans`, `POST /loans/:id/return`), `GET /stats` and `GET /health`. The public entry point is `src/index.ts`, which exports `createApp`, `Library`, `loadConfig`, domain types such as `Book` and `Loan`, and error classes such as `NotFoundError`, `ConflictError` and `ValidationError`. At startup the app reads its settings (`port`, `host`, `dataFile`, `loanDays`, `maxLoans`, `logRequests`). Tests live in `tests/*.test.ts` and run with Node's built-in test runner through `tsx`. Node 22 or later is required.
+shelf is a small REST API for a lending library. It is written in TypeScript with Express and manages books, their copies, and loans to borrowers. The HTTP routes cover books (`GET /books`, `GET /books/:id`, `POST /books`, `PATCH /books/:id`, `DELETE /books/:id`, `GET /books/:id/availability`), loans (`GET /loans`, `POST /loans`, `POST /loans/:id/return`, `POST /loans/:id/renew`), `GET /stats` and `GET /health`. The public entry point is `src/index.ts`, which exports `createApp`, `Library`, `loadConfig`, domain types such as `Book` and `Loan`, and error classes such as `NotFoundError`, `ConflictError` and `ValidationError`. At startup the app reads its settings (`port`, `host`, `dataFile`, `loanDays`, `maxLoans`, `logRequests`). Tests live in `tests/*.test.ts` and run with Node's built-in test runner through `tsx`. Node 22 or later is required.
 
 ## Commands
 
@@ -272,8 +273,8 @@ shelf is a small REST API for a lending library. It is written in TypeScript wit
 
 ## What the code defines
 
-- **api_route** (11): Each HTTP route registered on the Express app or router (e.g. app.get/post/put/patch/delete, router.route). Record the method and path. Leave out test-only or internal/debug routes. Documented in `README.md`, `docs/api.md`.
-  `DELETE /books/:id`, `GET /books`, `GET /books/:id`, `GET /books/:id/availability`, `GET /health`, `GET /loans`, `GET /stats`, `PATCH /books/:id`, `POST /books`, `POST /loans`, `POST /loans/:id/return`
+- **api_route** (12): Each HTTP route registered on the Express app or router (e.g. app.get/post/put/patch/delete, router.route). Record the method and path. Leave out test-only or internal/debug routes. Documented in `README.md`, `docs/api.md`.
+  `DELETE /books/:id`, `GET /books`, `GET /books/:id`, `GET /books/:id/availability`, `GET /health`, `GET /loans`, `GET /stats`, `PATCH /books/:id`, `POST /books`, `POST /loans`, `POST /loans/:id/renew`, `POST /loans/:id/return`
 - **config_option** (6): Each setting the app reads at startup, usually from process.env (e.g. PORT), with its default value. Leave out variables used only by tests. Documented in `README.md`, `docs/configuration.md`, `docs/contributing.md`.
   `dataFile`, `host`, `loanDays`, `logRequests`, `maxLoans`, `port`
 - **resource_model** (11): Each exported domain type or interface for API payloads (such as book, copy, loan, borrower) with its fields; leave out internal helper types. Documented in `README.md`, `docs/api.md`, `docs/contributing.md`.
@@ -389,7 +390,7 @@ An Express 5 REST API for a small lending library: books with copies, and loans 
 ## Key files
 
 - `src/app.ts`: createApp: builds the Express app, registers every route, and holds the error-to-HTTP mapping (404 fallback, ShelfError, body-parser 400/413, else 500).
-- `src/store.ts`: Library class: all business rules (copy counts, loan limits, returns, overdue status) plus JSON load and atomic save.
+- `src/store.ts`: Library class: all business rules (copy counts, loan limits, returns, renewals, overdue status) plus JSON load and atomic save.
 - `src/validation.ts`: Parses and validates request bodies and query strings into the types in types.ts; throws ValidationError with a field name.
 - `src/types.ts`: Domain and wire types (Book, Loan, LoanView, Availability, ErrorBody, filters) and the GENRES list.
 - `src/errors.ts`: ShelfError base with status, and NotFoundError (404), ValidationError (422, has field), ConflictError (409).
@@ -399,7 +400,7 @@ An Express 5 REST API for a small lending library: books with copies, and loans 
 
 ## Public surface
 
-- HTTP: GET /health; GET /books (genre, author, q); POST /books (201); GET /books/:id; PATCH /books/:id; DELETE /books/:id (204); GET /books/:id/availability; GET /stats; GET /loans (status, borrower); POST /loans (201); POST /loans/:id/return
+- HTTP: GET /health; GET /books (genre, author, q); POST /books (201); GET /books/:id; PATCH /books/:id; DELETE /books/:id (204); GET /books/:id/availability; GET /stats; GET /loans (status, borrower); POST /loans (201); POST /loans/:id/return; POST /loans/:id/renew
 - createApp(library, AppOptions), AppOptions, MAX_BODY ("100kb")
 - loadConfig(env?), Config, LibraryOptions, LibraryStats
 - Library: listBooks, getBook, addBook, updateBook, removeBook, availability, lend, returnLoan, listLoans, save
@@ -437,13 +438,13 @@ Node test suite (node:test + node:assert/strict) for the shelf library app. It c
 
 - `tests/app.test.ts`: End-to-end HTTP tests. Starts createApp(new Library({loanDays: 14, maxLoans: 5})) on an ephemeral port and calls it with fetch: books CRUD, 422 field errors, 400 bad JSON, 404, loan lend/return/conflict, a 422 for an unknown loan status filter, and GET /stats counts checked as before/after differences.
 - `tests/store.test.ts`: Library unit tests with an injected fixed clock (2026-01-10T12:00Z) and maxLoans 2. Covers listing and filtering, copy and loan-limit rules, return-once, removal and shrink guards, loanStatus, and JSON persistence to a temp dataFile.
-- `tests/config.test.ts`: loadConfig tests that pass plain env objects: defaults, SHELF_PORT/SHELF_DATA/SHELF_LOAN_DAYS parsing, ValidationError for bad numbers, and SHELF_LOG turning request logging on or off (other values throw).
-- `tests/validation.test.ts`: Unit tests for parseBookInput, parseBookPatch, parseLoanInput, parseBookFilter, and the MAX_TITLE_LENGTH constant.
+- `tests/config.test.ts`: loadConfig tests that pass plain env objects: defaults, SHELF_PORT/SHELF_DATA/SHELF_LOAN_DAYS parsing, ValidationError for bad numbers (such as SHELF_MAX_LOANS '0'), with the variable name in the message, and SHELF_LOG turning request logging on or off (other values throw).
+- `tests/validation.test.ts`: Unit tests for parseBookInput, parseBookPatch, parseLoanInput, parseBookFilter, and the MAX_TITLE_LENGTH constant. parseLoanInput rejects days over 91, and parseBookFilter rejects a repeated genre query.
 
 ## Public surface
 
 - Tests export nothing. They import from ../src: createApp, Library, loanStatus, loadConfig, DEFAULT_PORT, DEFAULT_LOAN_DAYS, ValidationError, ConflictError, NotFoundError, MAX_TITLE_LENGTH, parseBookInput, parseBookPatch, parseLoanInput, parseBookFilter.
-- Behaviors the tests pin: POST /books returns 201 with a Location header; DELETE returns 204; validation failures return 422 with {error, field}; malformed JSON returns 400; a lend with no copies or past the borrower limit returns 409; a second return returns ConflictError; an unknown id returns NotFoundError.
+- Behaviors the tests pin: POST /books returns 201 with a Location header; DELETE returns 204; validation failures return 422 with {error, field}; malformed JSON returns 400; a lend with no copies returns 409 (ConflictError), and a lend past the borrower limit is rejected with a message containing 'at most N'; a second return returns ConflictError; an unknown id returns NotFoundError.
 
 ## How it works
 
@@ -457,4 +458,4 @@ Each test file imports the real src modules and runs them directly, with no mock
 - Due dates are loanedAt plus loanDays. With the fixed clock and loanDays 14, the expected dueAt is 2026-01-24T12:00:00.000Z. Changing the default or the clock breaks the date assertions.
 - The persistence test asserts the saved JSON has version === 1. Changing the file format or its version field breaks it.
 - Validation trims text and collapses internal whitespace ("  The   Atlas " becomes "The Atlas"). copies defaults to 1, and copies: 0 is rejected.
-- Config assertions depend on defaults: host 127.0.0.1, maxLoans 5, dataFile "", and port range 1 to 65535. Changing these defaults means updating these tests.
+- Config assertions depend on defaults: host 127.0.0.1, maxLoans 5, dataFile "", and port upper bound 65535. Changing these defaults means updating these tests.

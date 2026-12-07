@@ -1,7 +1,7 @@
 ---
 module: tests/
 files: 4
-source: 2e0a63fdbe315c62
+source: f3f9e2a8d53ac9d9
 generated_by: DocNevis (claude-haiku-5-5)
 ---
 
@@ -15,13 +15,13 @@ Node test suite (node:test + node:assert/strict) for the shelf library app. It c
 
 - `tests/app.test.ts`: End-to-end HTTP tests. Starts createApp(new Library({loanDays: 14, maxLoans: 5})) on an ephemeral port and calls it with fetch: books CRUD, 422 field errors, 400 bad JSON, 404, loan lend/return/conflict, a 422 for an unknown loan status filter, and GET /stats counts checked as before/after differences.
 - `tests/store.test.ts`: Library unit tests with an injected fixed clock (2026-01-10T12:00Z) and maxLoans 2. Covers listing and filtering, copy and loan-limit rules, return-once, removal and shrink guards, loanStatus, and JSON persistence to a temp dataFile.
-- `tests/config.test.ts`: loadConfig tests that pass plain env objects: defaults, SHELF_PORT/SHELF_DATA/SHELF_LOAN_DAYS parsing, ValidationError for bad numbers, and SHELF_LOG turning request logging on or off (other values throw).
-- `tests/validation.test.ts`: Unit tests for parseBookInput, parseBookPatch, parseLoanInput, parseBookFilter, and the MAX_TITLE_LENGTH constant.
+- `tests/config.test.ts`: loadConfig tests that pass plain env objects: defaults, SHELF_PORT/SHELF_DATA/SHELF_LOAN_DAYS parsing, ValidationError for bad numbers (such as SHELF_MAX_LOANS '0'), with the variable name in the message, and SHELF_LOG turning request logging on or off (other values throw).
+- `tests/validation.test.ts`: Unit tests for parseBookInput, parseBookPatch, parseLoanInput, parseBookFilter, and the MAX_TITLE_LENGTH constant. parseLoanInput rejects days over 91, and parseBookFilter rejects a repeated genre query.
 
 ## Public surface
 
 - Tests export nothing. They import from ../src: createApp, Library, loanStatus, loadConfig, DEFAULT_PORT, DEFAULT_LOAN_DAYS, ValidationError, ConflictError, NotFoundError, MAX_TITLE_LENGTH, parseBookInput, parseBookPatch, parseLoanInput, parseBookFilter.
-- Behaviors the tests pin: POST /books returns 201 with a Location header; DELETE returns 204; validation failures return 422 with {error, field}; malformed JSON returns 400; a lend with no copies or past the borrower limit returns 409; a second return returns ConflictError; an unknown id returns NotFoundError.
+- Behaviors the tests pin: POST /books returns 201 with a Location header; DELETE returns 204; validation failures return 422 with {error, field}; malformed JSON returns 400; a lend with no copies returns 409 (ConflictError), and a lend past the borrower limit is rejected with a message containing 'at most N'; a second return returns ConflictError; an unknown id returns NotFoundError.
 
 ## How it works
 
@@ -35,4 +35,4 @@ Each test file imports the real src modules and runs them directly, with no mock
 - Due dates are loanedAt plus loanDays. With the fixed clock and loanDays 14, the expected dueAt is 2026-01-24T12:00:00.000Z. Changing the default or the clock breaks the date assertions.
 - The persistence test asserts the saved JSON has version === 1. Changing the file format or its version field breaks it.
 - Validation trims text and collapses internal whitespace ("  The   Atlas " becomes "The Atlas"). copies defaults to 1, and copies: 0 is rejected.
-- Config assertions depend on defaults: host 127.0.0.1, maxLoans 5, dataFile "", and port range 1 to 65535. Changing these defaults means updating these tests.
+- Config assertions depend on defaults: host 127.0.0.1, maxLoans 5, dataFile "", and port upper bound 65535. Changing these defaults means updating these tests.

@@ -8,7 +8,7 @@ The shelf API is a JSON REST API built with Express by `createApp`. Its routes f
 
 - **Books**: `GET /books`, `POST /books`, `GET /books/:id`, `PATCH /books/:id` and `DELETE /books/:id`, to list, add, read, update and remove titles. `GET /books` takes the query filters `genre`, `author` and `q`. `q` matches text in the title or the author.
 - **Availability**: `GET /books/:id/availability` returns an `Availability` for a book. It holds the number of copies the library owns, how many are on loan, and how many are available.
-- **Loans**: `POST /loans`, `GET /loans` and `POST /loans/:id/return`, to lend a copy, list loans and mark a loan as returned. `GET /loans` takes the query filters `status` (`active`, `returned` or `overdue`) and `borrower`. Each query filter can be given at most once.
+- **Loans**: `POST /loans`, `GET /loans`, `POST /loans/:id/return` and `POST /loans/:id/renew`, to lend a copy, list loans, mark a loan as returned and extend a loan's due date. `GET /loans` takes the query filters `status` (`active`, `returned` or `overdue`) and `borrower`. Each query filter can be given at most once.
 - **Health**: `GET /health` returns `{ "status": "ok" }`.
 - **Stats**: `GET /stats` returns library statistics.
 
@@ -45,6 +45,7 @@ curl -X POST "$BASE/loans" \
 | patch | /books/:id | Updates fields of an existing book. | 200 |
 | post | /books | Adds a new book to the library. | 201 |
 | post | /loans | Records a new loan of a book. | 201 |
+| post | /loans/:id/renew | Extends the due date of a loan. | 200 |
 | post | /loans/:id/return | Marks a loan as returned. | 200 |
 <!-- docnevis:end -->
 

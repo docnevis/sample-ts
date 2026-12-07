@@ -1,7 +1,7 @@
 ---
 module: src/
 files: 8
-source: a847c8e44d20ff72
+source: 64d83eda5a774509
 generated_by: DocNevis (claude-haiku-5-5)
 ---
 
@@ -14,7 +14,7 @@ An Express 5 REST API for a small lending library: books with copies, and loans 
 ## Key files
 
 - `src/app.ts`: createApp: builds the Express app, registers every route, and holds the error-to-HTTP mapping (404 fallback, ShelfError, body-parser 400/413, else 500).
-- `src/store.ts`: Library class: all business rules (copy counts, loan limits, returns, overdue status) plus JSON load and atomic save.
+- `src/store.ts`: Library class: all business rules (copy counts, loan limits, returns, renewals, overdue status) plus JSON load and atomic save.
 - `src/validation.ts`: Parses and validates request bodies and query strings into the types in types.ts; throws ValidationError with a field name.
 - `src/types.ts`: Domain and wire types (Book, Loan, LoanView, Availability, ErrorBody, filters) and the GENRES list.
 - `src/errors.ts`: ShelfError base with status, and NotFoundError (404), ValidationError (422, has field), ConflictError (409).
@@ -24,7 +24,7 @@ An Express 5 REST API for a small lending library: books with copies, and loans 
 
 ## Public surface
 
-- HTTP: GET /health; GET /books (genre, author, q); POST /books (201); GET /books/:id; PATCH /books/:id; DELETE /books/:id (204); GET /books/:id/availability; GET /stats; GET /loans (status, borrower); POST /loans (201); POST /loans/:id/return
+- HTTP: GET /health; GET /books (genre, author, q); POST /books (201); GET /books/:id; PATCH /books/:id; DELETE /books/:id (204); GET /books/:id/availability; GET /stats; GET /loans (status, borrower); POST /loans (201); POST /loans/:id/return; POST /loans/:id/renew
 - createApp(library, AppOptions), AppOptions, MAX_BODY ("100kb")
 - loadConfig(env?), Config, LibraryOptions, LibraryStats
 - Library: listBooks, getBook, addBook, updateBook, removeBook, availability, lend, returnLoan, listLoans, save

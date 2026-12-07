@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=a981c4f4da8052bb -->
-shelf is a small REST API for a lending library. It is written in TypeScript with Express and manages books, their copies, and loans to borrowers. The HTTP routes cover books (`GET /books`, `GET /books/:id`, `POST /books`, `PATCH /books/:id`, `DELETE /books/:id`, `GET /books/:id/availability`), loans (`GET /loans`, `POST /loans`, `POST /loans/:id/return`), `GET /stats` and `GET /health`. The public entry point is `src/index.ts`, which exports `createApp`, `Library`, `loadConfig`, domain types such as `Book` and `Loan`, and error classes such as `NotFoundError`, `ConflictError` and `ValidationError`. At startup the app reads its settings (`port`, `host`, `dataFile`, `loanDays`, `maxLoans`, `logRequests`). Tests live in `tests/*.test.ts` and run with Node's built-in test runner through `tsx`. Node 22 or later is required.
+<!-- docnevis:begin id=agents-overview source=6cf22a68bd2e73f6 -->
+shelf is a small REST API for a lending library. It is written in TypeScript with Express and manages books, their copies, and loans to borrowers. The HTTP routes cover books (`GET /books`, `GET /books/:id`, `POST /books`, `PATCH /books/:id`, `DELETE /books/:id`, `GET /books/:id/availability`), loans (`GET /loans`, `POST /loans`, `POST /loans/:id/return`, `POST /loans/:id/renew`), `GET /stats` and `GET /health`. The public entry point is `src/index.ts`, which exports `createApp`, `Library`, `loadConfig`, domain types such as `Book` and `Loan`, and error classes such as `NotFoundError`, `ConflictError` and `ValidationError`. At startup the app reads its settings (`port`, `host`, `dataFile`, `loanDays`, `maxLoans`, `logRequests`). Tests live in `tests/*.test.ts` and run with Node's built-in test runner through `tsx`. Node 22 or later is required.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=a981c4f4da8052bb -->
+<!-- docnevis:begin id=agents-commands source=6cf22a68bd2e73f6 -->
 - `npm install`: Install dependencies
 - `npm run build`: Compile TypeScript to dist
 - `npm start`: Run the built server
@@ -33,8 +33,8 @@ shelf is a small REST API for a lending library. It is written in TypeScript wit
 ## What the code defines
 
 <!-- docnevis:begin id=agents-facts -->
-- **api_route** (11): Each HTTP route registered on the Express app or router (e.g. app.get/post/put/patch/delete, router.route). Record the method and path. Leave out test-only or internal/debug routes. Documented in `README.md`, `docs/api.md`.
-  `DELETE /books/:id`, `GET /books`, `GET /books/:id`, `GET /books/:id/availability`, `GET /health`, `GET /loans`, `GET /stats`, `PATCH /books/:id`, `POST /books`, `POST /loans`, `POST /loans/:id/return`
+- **api_route** (12): Each HTTP route registered on the Express app or router (e.g. app.get/post/put/patch/delete, router.route). Record the method and path. Leave out test-only or internal/debug routes. Documented in `README.md`, `docs/api.md`.
+  `DELETE /books/:id`, `GET /books`, `GET /books/:id`, `GET /books/:id/availability`, `GET /health`, `GET /loans`, `GET /stats`, `PATCH /books/:id`, `POST /books`, `POST /loans`, `POST /loans/:id/renew`, `POST /loans/:id/return`
 - **config_option** (6): Each setting the app reads at startup, usually from process.env (e.g. PORT), with its default value. Leave out variables used only by tests. Documented in `README.md`, `docs/configuration.md`, `docs/contributing.md`.
   `dataFile`, `host`, `loanDays`, `logRequests`, `maxLoans`, `port`
 - **resource_model** (11): Each exported domain type or interface for API payloads (such as book, copy, loan, borrower) with its fields; leave out internal helper types. Documented in `README.md`, `docs/api.md`, `docs/contributing.md`.
