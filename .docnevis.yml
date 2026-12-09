@@ -1,0 +1,267 @@
+# DocNevis configuration (pages added by `docnevis generate`).
+
+version: 1
+code:
+  branch: main
+  max_file_bytes: null
+docs:
+  repo: .
+  branch: main
+  root: ./
+  extensions:
+  - .md
+  - .mdx
+  - .rst
+  - .adoc
+  - .txt
+  include: []
+llm:
+  providers:
+    claude:
+      type: anthropic
+      base_url: null
+      api_key_env: null
+      executable: null
+      timeout: 600.0
+      threads: null
+      input_tps: null
+      output_tps: null
+      parallel: null
+  route:
+    rules:
+      provider: claude
+      model: claude-opus-5-5
+      effort: high
+      max_tokens: 16000
+      max_input_tokens: null
+    write:
+      provider: claude
+      model: claude-opus-5-5
+      effort: medium
+      max_tokens: 16000
+      max_input_tokens: null
+    read:
+      provider: claude
+      model: claude-haiku-5-5
+      effort: low
+      max_tokens: 16000
+      max_input_tokens: null
+  privacy: allow-remote
+  budget:
+    max_usd_per_run: 2.0
+    max_tokens_per_run: null
+  cache: true
+  retries: 5
+  batch: false
+fact_types:
+  api_route:
+    describe: Each HTTP route registered on the Express app or router (e.g. app.get/post/put/patch/delete,
+      router.route). Record the method and path. Leave out test-only or internal/debug routes.
+    fields:
+    - name
+    - method
+    - path
+    - summary
+    - success_status
+    look_in:
+    - src/app.ts
+    field_help:
+      name: method plus path, e.g. 'POST /loans'
+      summary: what the endpoint does, in a few words
+      success_status: HTTP status code returned on success
+  config_option:
+    describe: Each setting the app reads at startup, usually from process.env (e.g. PORT), with its default
+      value. Leave out variables used only by tests.
+    fields:
+    - name
+    - env_var
+    - type
+    - default
+    - description
+    look_in:
+    - src/config.ts
+    field_help:
+      env_var: the environment variable name the value is read from
+      default: the value used when the user sets nothing
+  resource_model:
+    describe: Each exported domain type or interface for API payloads (such as book, copy, loan, borrower)
+      with its fields; leave out internal helper types.
+    fields:
+    - name
+    - fields_list
+    - description
+    look_in:
+    - src/types.ts
+    field_help:
+      fields_list: the property names and their types, with optional ones marked
+  api_error:
+    describe: Each error class or error code the API returns to clients, with its HTTP status and meaning.
+    fields:
+    - name
+    - code
+    - http_status
+    - description
+    look_in:
+    - src/errors.ts
+    field_help:
+      code: the machine-readable error code or identifier sent in the response body
+  npm_script:
+    describe: Each script under "scripts" in package.json that developers run (build, start, dev, test,
+      typecheck).
+    fields:
+    - name
+    - command
+    - purpose
+    look_in:
+    - package.json
+    field_help:
+      command: the shell command the script runs
+  public_export:
+    describe: Each name the package exports from src/index.ts, its public entry point (classes, functions,
+      constants and types, also those re-exported with `export *`). Leave out names only used inside the
+      package.
+    fields:
+    - name
+    - kind
+    - module
+    - signature
+    look_in:
+    - src/index.ts
+    field_help:
+      kind: class, function, constant, type or interface
+      module: the source file it is defined in, e.g. src/store.ts
+      signature: 'the declaration line, e.g. ''export function loadConfig(env?: NodeJS.ProcessEnv): Config'''
+mappings:
+- docs: README.md
+  facts:
+  - api_route
+  - config_option
+  - resource_model
+  - api_error
+  - npm_script
+  managed: []
+  display_names: {}
+- docs: docs/api.md
+  facts:
+  - api_route
+  - resource_model
+  - api_error
+  - public_export
+  managed:
+  - id: api-api-route
+    template: table
+    fact_type: api_route
+    columns:
+    - header: Method
+      value: '{{ fields.method }}'
+    - header: Path
+      value: '{{ fields.path }}'
+    - header: Summary
+      value: '{{ fields.summary }}'
+    - header: Success status
+      value: '{{ fields.success_status }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  - id: api-resource-model
+    template: table
+    fact_type: resource_model
+    columns:
+    - header: Model
+      value: '`{{ name }}`'
+    - header: Fields
+      value: '{{ fields.fields_list }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  - id: api-api-error
+    template: table
+    fact_type: api_error
+    columns:
+    - header: Error
+      value: '`{{ name }}`'
+    - header: Code
+      value: '{{ fields.code }}'
+    - header: HTTP status
+      value: '{{ fields.http_status }}'
+    - header: Meaning
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/configuration.md
+  facts:
+  - config_option
+  - public_export
+  managed:
+  - id: configuration-config-option
+    template: table
+    fact_type: config_option
+    columns:
+    - header: Option
+      value: '`{{ name }}`'
+    - header: Environment variable
+      value: '{{ fields.env_var }}'
+    - header: Type
+      value: '{{ fields.type }}'
+    - header: Default
+      value: '{{ fields.default }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/contributing.md
+  facts:
+  - public_export
+  - config_option
+  - resource_model
+  - api_error
+  - npm_script
+  managed:
+  - id: contributing-public-export
+    template: table
+    fact_type: public_export
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: Kind
+      value: '{{ fields.kind }}'
+    - header: Module
+      value: '{{ fields.module }}'
+    - header: Signature
+      value: '{{ fields.signature }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+recipes:
+  enabled: true
+  verify_changed: true
+ai_docs:
+  out: ai-docs/
+  agents_md: true
+  claude_md: true
+  llms_txt: true
+  llms_full: true
+  cards:
+    enabled: true
+    model: claude-haiku-5-5
+    provider: null
+    effort: null
+    per: module
+    max_tokens: 1500
+    max_module_files: 12
+delivery:
+  labels:
+  - documentation
+  - docnevis

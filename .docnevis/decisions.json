@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "doc": "docs/contributing.md",
+      "kind": "incomplete",
+      "fact_type": "config_option",
+      "names": [
+        "host",
+        "logrequests",
+        "port"
+      ],
+      "block": "a15c077ab8ae399c",
+      "reason": "The lines describe how tests/app.test.ts sets up its in-memory Library, using only the options that test passes (loanDays, maxLoans, no dataFile). They are not meant to list every config option. host, port and logRequests are server config read from the environment and are not Library options the test sets. The \"port 0\" mention is about the test's listen call, not the SHELF_PORT config.",
+      "by": "claude-opus-5-5",
+      "date": "2026-12-01"
+    }
+  ]
+}

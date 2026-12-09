@@ -1,0 +1,78 @@
+# DocNevis recipes: search rules written by AI and accepted only after they
+# reproduced the AI's verified facts exactly.
+# Re-learn with `docnevis recipes learn`.
+version: 1
+recipes:
+- fact_type: api_route
+  glob: src/**/*.ts
+  pattern: \bapp\.(?P<method>get|post|put|patch|delete)\(\s*"(?P<path>/[^"]*)"
+  exclude: {}
+  name_format: '{method|upper} {path}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 10
+    date: '2026-11-29'
+- fact_type: config_option
+  glob: src/config.ts
+  pattern: ^[ \t]*(?:const[ \t]+)?(?P<name>\w+)(?:[ \t]*=|:)[^\n]*?\benv\.(?P<env_var>[A-Z][A-Z0-9_]*)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 5
+    date: '2026-11-29'
+- fact_type: resource_model
+  glob: src/types.ts
+  pattern: ^export (?:interface (?P<name>\w+)|type (?P<name>\w+) = [A-Z]\w*<)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 10
+    date: '2026-11-29'
+- fact_type: api_error
+  glob: src/errors.ts
+  pattern: ^export class (?P<name>\w+) extends (?!Error\b)\w+ \{[^}]*?super\([^\n]*,\s*(?P<http_status>\d{3})\);
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 4
+    date: '2026-11-29'
+- fact_type: api_error
+  glob: src/errors.ts
+  pattern: ^export class (?P<name>\w+) extends Error\b
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 4
+    date: '2026-11-29'
+- fact_type: npm_script
+  glob: '**/package.json'
+  pattern: (?<="scripts"\s*:\s*\{[^{}]*)^[ \t]*"(?P<name>[^"]+)"\s*:\s*"(?P<command>(?:[^"\\]|\\.)*)"
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 5
+    date: '2026-11-29'
+- fact_type: public_export
+  glob: src/index.ts
+  pattern: (?<=^export\s*\{(?:[^}\n]*,)?\s*)(?!type\s)(?P<name>[A-Za-z_$][\w$]*)(?=\s*[,}][^\n]*\bfrom\s)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 11
+    date: '2026-11-29'
+- fact_type: public_export
+  glob: src/index.ts
+  pattern: (?<=^export\s*\{(?:[^}\n]*,)?\s*)(?P<kind>type)\s+(?P<name>[A-Za-z_$][\w$]*)(?=\s*[,}][^\n]*\bfrom\s)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 09ba12627661de68660bfa642c069487f8fd4ec2
+    facts: 11
+    date: '2026-11-29'
